@@ -1,7 +1,5 @@
 import java.util.ArrayList;
-import java.text.NumberFormat;
-import java.util.Locale;
-import javax.swing.JOptionPane;
+import java.util.Scanner;
 
 public abstract class Conta {
     private int numero;
@@ -29,15 +27,12 @@ public abstract class Conta {
         return this.saldo;
     }
 
-    public String formatarSaldo(){
-        NumberFormat formato = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
-        return formato.format(getsaldo());
-    }
-
     public abstract void tipo();
+
     public int getChavePix(){
         return this.ChavePix;
     }
+
     public String getsenha(){
         return this.senha;
     }
@@ -51,20 +46,15 @@ public abstract class Conta {
         return this.codigo;
     }
 
-
     synchronized void setsacar(double valordesaque){
         this.saldo = this.saldo - valordesaque;
     }
     void getconsultar_saldo(){
-<<<<<<< HEAD
         System.out.println("--------------------------");
         System.out.printf("Saldo: R$ %.2f%n", this.saldo);
-=======
-        JOptionPane.showMessageDialog(null, "Saldo atual: " + formatarSaldo(),
-                "Consulta de saldo", JOptionPane.INFORMATION_MESSAGE);
->>>>>>> 941c794 (Add JOptionPane dialogs to banking application)
     }
-    synchronized void setrecarga(double valor){
+    void setrecarga(double valor){
+
         this.saldo = this.saldo - valor;
     }
     void getrecarga(){
@@ -76,26 +66,13 @@ public abstract class Conta {
 
     protected synchronized void aplicarRendimento(double taxa){
         this.saldo += this.saldo * taxa;
-    }
+    }    
 
-    public void transferirPix(ArrayList<Conta> listaDeContas){
+    public void transferirPix(ArrayList<Conta> listaDeContas, Scanner scanner){
+        System.out.println("Digite a chave Pix de destino:");
         tipo();
-        String entradaChave = JOptionPane.showInputDialog(null,
-                "Digite a chave Pix de destino:", "Transferência Pix",
-                JOptionPane.QUESTION_MESSAGE);
-        if (entradaChave == null) {
-            return;
-        }
-
-        int chavePixDestino;
-        try {
-            chavePixDestino = Integer.parseInt(entradaChave.trim());
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(null, "Digite uma chave Pix numérica válida.",
-                    "Chave inválida", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
+        int chavePixDestino = scanner.nextInt();
+        
         Conta contaDestino = null;
         for (Conta conta : listaDeContas) {
             if (conta.getChavePix() == chavePixDestino) {
@@ -105,55 +82,35 @@ public abstract class Conta {
         }
 
         if (contaDestino == null) {
-            JOptionPane.showMessageDialog(null, "Chave Pix não encontrada.",
-                    "Transferência Pix", JOptionPane.ERROR_MESSAGE);
+            System.out.println("Chave Pix não encontrada.");
             return;
         }
 
         if (contaDestino == this) {
-            JOptionPane.showMessageDialog(null, "Essa chave Pix pertence à sua conta.",
-                    "Transferência Pix", JOptionPane.ERROR_MESSAGE);
+            System.out.println("Essa chave Pix pertence à sua conta.");
             return;
         }
 
+        System.out.println("--------------------------");
+        System.out.println("Informações do receptor:");
+        System.out.println("Código: " + contaDestino.getnumero());
+        System.out.println("Nome: " + contaDestino.getCliente().getnome());
+        System.out.print("Tipo da conta do receptor: ");
         contaDestino.tipo();
-        String informacoesDestino = "Confirme os dados do destinatário:\n"
-                + "Código: " + contaDestino.getnumero() + "\n"
-                + "Nome: " + contaDestino.getCliente().getnome() + "\n"
-                + "Chave Pix: " + contaDestino.getChavePix();
-        int confirmarDestino = JOptionPane.showConfirmDialog(null, informacoesDestino,
-                "Confirmar destinatário", JOptionPane.YES_NO_OPTION,
-                JOptionPane.QUESTION_MESSAGE);
-        if (confirmarDestino != JOptionPane.YES_OPTION) {
-            return;
-        }
+        System.out.println("Chave Pix: " + contaDestino.getChavePix());
+        System.out.println("--------------------------");
+        System.out.println("Digite o valor da transferência (R$):");
 
-        String entradaValor = JOptionPane.showInputDialog(null,
-                "Digite o valor da transferência:", "Transferência Pix",
-                JOptionPane.QUESTION_MESSAGE);
-        if (entradaValor == null) {
-            return;
-        }
-
-        double transferencia;
-        try {
-            transferencia = Double.parseDouble(entradaValor.trim().replace(',', '.'));
-        } catch (NumberFormatException e) {
-            JOptionPane.showMessageDialog(null, "Digite um valor válido.",
-                    "Valor inválido", JOptionPane.ERROR_MESSAGE);
-            return;
-        }
-
+        double transferencia = scanner.nextDouble();
         if (transferencia > 0 && transferencia <= this.getsaldo()) {
             this.setsacar(transferencia);
             contaDestino.setdepositar(transferencia);
-            JOptionPane.showMessageDialog(null,
-                    "Transferência realizada.\nSaldo atual: " + formatarSaldo(),
-                    "Transferência Pix", JOptionPane.INFORMATION_MESSAGE);
+            System.out.println("Transferência realizada.");
         } else {
-            JOptionPane.showMessageDialog(null, "Valor inválido ou saldo insuficiente.",
-                    "Transferência não realizada", JOptionPane.ERROR_MESSAGE);
+            System.out.println("Valor inválido ou saldo insuficiente.");
         }
     }
 
 }
+
+

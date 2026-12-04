@@ -1,7 +1,6 @@
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
-import javax.swing.JOptionPane;
 
 public class ContaPoupanca extends Conta {
     // Taxa demonstrativa: 1% por minuto.
@@ -25,7 +24,6 @@ public class ContaPoupanca extends Conta {
 
     @Override
     public void tipo() {
-        JOptionPane.showMessageDialog(null, "Tipo da conta: poupança",
-                "Tipo de conta", JOptionPane.INFORMATION_MESSAGE);
+        System.out.println("Conta poupança");
     }
 }

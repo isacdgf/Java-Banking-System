@@ -1,286 +1,295 @@
 import java.util.ArrayList;
-import javax.swing.JOptionPane;
+import java.util.Scanner;
+public class main{
+    public static Scanner scanner = new Scanner(System.in);
 
-public class main {
-    private static final ArrayList<Conta> ListaDeContas = new ArrayList<>();
-    private static final ArrayList<Cliente> ListaDeClientes = new ArrayList<>();
-    private static boolean sistemaAtivo = true;
+    static ArrayList<Conta> ListaDeContas = new ArrayList<>();
+    static ArrayList<Cliente> ListaDeClientes = new ArrayList<>(); 
 
-    private static String pedirTexto(String mensagem) {
-        return JOptionPane.showInputDialog(null, mensagem, "Banco da Praça",
-                JOptionPane.QUESTION_MESSAGE);
+    public static void limparTela() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+    public static void PrimeiroMenu(){
+        System.out.println("--------------------------");
+        System.out.println("      Banco Sigmador      ");
+        System.out.println("--------------------------");
+        System.out.println("1.CADATRAR");
+        System.out.println("2.ENTRAR");
+        System.out.println("3.SAIR");
     }
 
-    private static Integer pedirInteiro(String mensagem) {
-        while (true) {
-            String entrada = pedirTexto(mensagem);
-            if (entrada == null) {
-                return null;
-            }
-
-            try {
-                return Integer.parseInt(entrada.trim());
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(null, "Digite um número inteiro válido.",
-                        "Entrada inválida", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-
-    private static Double pedirValor(String mensagem) {
-        while (true) {
-            String entrada = pedirTexto(mensagem);
-            if (entrada == null) {
-                return null;
-            }
-
-            try {
-                return Double.parseDouble(entrada.trim().replace(',', '.'));
-            } catch (NumberFormatException e) {
-                JOptionPane.showMessageDialog(null, "Digite um valor válido.",
-                        "Entrada inválida", JOptionPane.ERROR_MESSAGE);
-            }
-        }
-    }
-
-    private static void mostrarMenuPrincipal() {
-        Object[] opcoes = {"Cadastrar", "Entrar", "Sair"};
-        int escolha = JOptionPane.showOptionDialog(null,
-                "Bem-vindo ao Banco da Praça. O que deseja fazer?",
-                "Banco da Praça", JOptionPane.DEFAULT_OPTION,
-                JOptionPane.QUESTION_MESSAGE, null, opcoes, opcoes[0]);
-
-        switch (escolha) {
-            case 0:
-                criarConta();
-                break;
-            case 1:
-                entrarNaConta();
-                break;
-            default:
-                sistemaAtivo = false;
-                JOptionPane.showMessageDialog(null, "Aplicação encerrada.",
-                        "Banco da Praça", JOptionPane.INFORMATION_MESSAGE);
-        }
-    }
-
-    private static void criarConta() {
+    public static void criarConta(){
+        //CRIAR CLIENTE
         String nome;
-        while (true) {
-            nome = pedirTexto("Digite o nome do cliente:");
-            if (nome == null) {
-                return;
+        String senha;
+
+        System.out.println("--------------------------");
+        System.out.println("     Criando Cliente      ");
+        System.out.println("--------------------------");
+
+        while(true){
+            System.out.println("Digite seu nome:");
+            nome = scanner.nextLine();
+
+            if(nome.isEmpty()){
+                System.out.println("Digite um nome valido!!");
             }
-            nome = nome.trim();
-            if (!nome.isEmpty()) {
+            else{
                 break;
             }
-            JOptionPane.showMessageDialog(null, "O nome não pode ficar vazio.",
-                    "Entrada inválida", JOptionPane.ERROR_MESSAGE);
         }
 
-        int chavePix;
-        while (true) {
-            Integer entrada = pedirInteiro("Digite uma chave Pix única com 5 dígitos:");
-            if (entrada == null) {
-                return;
-            }
-            chavePix = entrada;
 
-            boolean chaveJaExiste = false;
-            for (Conta conta : ListaDeContas) {
-                if (conta.getChavePix() == chavePix) {
-                    chaveJaExiste = true;
-                    break;
+        System.out.println("---Cliente Criado---");
+        System.out.println("====================");
+
+        int Chavepix;
+
+
+        while(true){
+            System.out.println("Digite a chave pix:");
+            System.out.println("(Aviso: A chave pix deve conter 5 digitos)");
+            Chavepix = scanner.nextInt();
+
+            boolean ProcurarChavePixExistente = false;
+            for(int i = 0; i < ListaDeClientes.size(); i++){
+                
+                if (ListaDeContas.get(i).getChavePix() == Chavepix){ 
+                    ProcurarChavePixExistente = true;
+                    
                 }
             }
 
-            if (chavePix < 10000 || chavePix > 99999) {
-                JOptionPane.showMessageDialog(null, "A chave Pix deve ter exatamente 5 dígitos.",
-                        "Chave inválida", JOptionPane.ERROR_MESSAGE);
-            } else if (chaveJaExiste) {
-                JOptionPane.showMessageDialog(null, "Essa chave Pix já está cadastrada.",
-                        "Chave existente", JOptionPane.ERROR_MESSAGE);
-            } else {
+            if(Chavepix <= 0 || Chavepix < 9999 || Chavepix > 99999 ){
+                System.out.println("Chave invalida!!");
+            }
+            else if(ProcurarChavePixExistente){
+                System.out.println("Essa chave pix ja é exitente, digite outra chave!!");
+            }
+            else{
                 break;
             }
         }
 
-        String senha = pedirTexto("Crie uma senha:");
-        if (senha == null || senha.isEmpty()) {
-            return;
+        scanner.nextLine();
+
+        while(true){
+            System.out.println("Digite a senha:");
+            senha = scanner.nextLine();
+
+            if(senha.isEmpty()){
+                System.out.println("Digite uma senha valida!!");
+            }
+            else{
+                break;
+            }
+
         }
 
-        String confirmacaoSenha = pedirTexto("Confirme a senha:");
-        if (confirmacaoSenha == null) {
-            return;
-        }
-        if (!senha.equals(confirmacaoSenha)) {
-            JOptionPane.showMessageDialog(null, "As senhas não coincidem. Tente cadastrar novamente.",
-                    "Senhas diferentes", JOptionPane.ERROR_MESSAGE);
-            return;
+        String confirmacaoSenha;
+
+        while(true){
+            System.out.println("Confirme a senha:");
+            confirmacaoSenha = scanner.nextLine();
+
+            if(senha.equals(confirmacaoSenha)){
+                break;
+            }
+            else{
+                System.out.println("Digite senhas iguais!!");
+            }
         }
 
-        Object[] tiposConta = {"Conta corrente", "Conta poupança"};
-        int tipoEscolhido = JOptionPane.showOptionDialog(null,
-                "Escolha o tipo da conta:", "Tipo de conta",
-                JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE,
-                null, tiposConta, tiposConta[0]);
-        if (tipoEscolhido < 0) {
-            return;
-        }
+        Cliente NovoCliente = new Cliente(nome);
+        Agencia AgenciaDoBanco = new Agencia(1234);
 
-        Cliente novoCliente = new Cliente(nome);
-        Agencia agenciaDoBanco = new Agencia(1234);
-        Conta novaConta;
-        if (tipoEscolhido == 1) {
-            novaConta = new ContaPoupanca(chavePix, senha, agenciaDoBanco, novoCliente);
+        System.out.println("Escolha o tipo da conta:");
+        System.out.println("1. Conta corrente");
+        System.out.println("2. Conta poupança");
+        int tipoConta = scanner.nextInt();
+
+
+        Conta NovaConta;
+        if (tipoConta == 2) {
+            NovaConta = new ContaPoupanca(Chavepix, senha, AgenciaDoBanco, NovoCliente);
         } else {
-            novaConta = new ContaCorrente(chavePix, senha, agenciaDoBanco, novoCliente);
+            NovaConta = new ContaCorrente(Chavepix, senha, AgenciaDoBanco, NovoCliente);
         }
 
-        novoCliente.setConta(novaConta);
-        ListaDeClientes.add(novoCliente);
-        ListaDeContas.add(novaConta);
+        
 
-        JOptionPane.showMessageDialog(null,
-                "Conta cadastrada com sucesso!\nNúmero da conta: " + novaConta.getnumero()
-                        + "\nChave Pix: " + novaConta.getChavePix(),
-                "Cadastro concluído", JOptionPane.INFORMATION_MESSAGE);
+        NovoCliente.setConta(NovaConta);
+
+        ListaDeClientes.add(NovoCliente);
+        ListaDeContas.add(NovaConta);
+
+        limparTela();
+
+        System.out.println("Seu codigo é:"+(NovoCliente.getcodigo()-1));
+
+        System.out.println("Conta cadastrada!!");
+
     }
 
-    private static void entrarNaConta() {
-        if (ListaDeContas.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Ainda não há contas cadastradas.",
-                    "Nenhuma conta", JOptionPane.INFORMATION_MESSAGE);
+    public static void EntrarNaConta(){
+        if(ListaDeContas.isEmpty()){
+            limparTela();
+            System.out.println("Nem uma conta cadastrada!!");
             return;
         }
 
-        Integer numeroConta = pedirInteiro("Digite o número da conta:");
-        if (numeroConta == null) {
-            return;
-        }
+        System.out.println("Digite o numero da conta:");
+        int numeroDeBuscaDaConta = scanner.nextInt();
 
         Conta contaAtual = null;
-        for (Conta conta : ListaDeContas) {
-            if (conta.getnumero() == numeroConta) {
+
+        for (int i = 0; i < ListaDeContas.size(); i++) {
+            Conta conta = ListaDeContas.get(i);
+
+            if (conta.getnumero() == numeroDeBuscaDaConta) {
                 contaAtual = conta;
                 break;
             }
+
         }
 
-        if (contaAtual == null) {
-            JOptionPane.showMessageDialog(null, "Conta não encontrada.",
-                    "Falha no login", JOptionPane.ERROR_MESSAGE);
+        if(contaAtual == null){
+            System.out.println("Conta não encontrada!");
             return;
         }
 
-        String senhaDigitada = pedirTexto("Digite a senha:");
-        if (senhaDigitada == null) {
-            return;
-        }
+        System.out.println("Digite a senha:");
+        String senhaDigitada = scanner.next();
+
         if (!contaAtual.getsenha().equals(senhaDigitada)) {
-            JOptionPane.showMessageDialog(null, "Senha incorreta.",
-                    "Falha no login", JOptionPane.ERROR_MESSAGE);
+            System.out.println("Senha incorreta!");
             return;
         }
 
-        JOptionPane.showMessageDialog(null, "Login realizado com sucesso.",
-                "Bem-vindo", JOptionPane.INFORMATION_MESSAGE);
+        limparTela();
+
+        System.out.println("Login realizado com sucesso!");
+
         menuDaConta(contaAtual);
+
+
     }
 
-    private static void menuDaConta(Conta contaAtual) {
-        Object[] opcoes = {
-            "Consultar saldo", "Sacar", "Recarga de celular", "Depositar",
-            "Transferir por Pix", "Trocar de conta", "Sair do aplicativo"
-        };
+    public static void menuPricipal(){
+        System.out.println("--------------------------");
+        System.out.println("      Banco Sigmador      ");
+        System.out.println("--------------------------");
+        System.out.println("1.CONSULTAR SALDO");
+        System.out.println("2.SACAR");
+        System.out.println("3.RECARGA");
+        System.out.println("4.DEPOSITAR");
+        System.out.println("5.TROCAR DE CONTA");
+        System.out.println("6.TRANSFERENCIA");
+        System.out.println("7.SAIR");
+    }
 
-        while (sistemaAtivo) {
-            int escolha = JOptionPane.showOptionDialog(null,
-                    "Selecione uma operação para a conta " + contaAtual.getnumero() + ":",
-                    "Menu da conta", JOptionPane.DEFAULT_OPTION,
-                    JOptionPane.QUESTION_MESSAGE, null, opcoes, opcoes[0]);
+    public static void menuDaConta(Conta contaAtual){
+
+        boolean SistemaAtivo = true;
+
+        do{
+
+            menuPricipal();
+            int escolha = scanner.nextInt();
+            limparTela();
 
             switch (escolha) {
-                case 0:
-                    contaAtual.tipo();
-                    contaAtual.getconsultar_saldo();
-                    break;
                 case 1:
                     contaAtual.tipo();
-                    realizarSaque(contaAtual);
+                    contaAtual.getconsultar_saldo();
+
                     break;
                 case 2:
                     contaAtual.tipo();
-                    realizarRecarga(contaAtual);
+                    System.out.println("Quanto deseja sacar?");
+                    int sacar = scanner.nextInt();
+
+                    if(sacar > 0 && sacar <= contaAtual.getsaldo()){
+                        contaAtual.setsacar(sacar);
+                        contaAtual.getconsultar_saldo();
+
+                    } else {
+                        System.out.println("Valor invalido ou saldo insuficiente.");
+                    }
                     break;
+
                 case 3:
                     contaAtual.tipo();
-                    realizarDeposito(contaAtual);
+                    System.out.println("Digite o valor da recarga:");
+                    int valor = scanner.nextInt();
+
+                    if(valor > 0 && valor <= contaAtual.getsaldo()){
+                        contaAtual.setrecarga(valor);
+                        contaAtual.getconsultar_saldo();
+
+                    } else {
+                        System.out.println("Valor invalido ou saldo insuficiente.");
+                    }
                     break;
+
                 case 4:
-                    contaAtual.transferirPix(ListaDeContas);
+                    contaAtual.tipo();
+                    System.out.println("Quanto deseja depositar?");
+                    int deposito = scanner.nextInt();
+
+                    if(deposito > 0){
+                        contaAtual.setdepositar(deposito);
+                        contaAtual.getconsultar_saldo();
+
+                    } else {
+                        System.out.println("Digite um valor valido!!");
+                    }
                     break;
+
                 case 5:
-                    return;
+                    SistemaAtivo = false;
+                    break;
+
+                case 6:
+                    contaAtual.transferirPix(ListaDeContas, scanner);
+
+                    break;
+                case 7:
+                    System.out.println("Saindo...");
+                    System.exit(0);
+
+                    break;
                 default:
-                    sistemaAtivo = false;
-                    JOptionPane.showMessageDialog(null, "Aplicação encerrada.",
-                            "Banco da Praça", JOptionPane.INFORMATION_MESSAGE);
-                    return;
+                    System.out.println("Opcao invalida.");
             }
-        }
+        }while(SistemaAtivo);
     }
+    
+    public static void main(String[] args) throws Exception {
+        boolean SistemaAtivo = true;
 
-    private static void realizarSaque(Conta conta) {
-        Double valor = pedirValor("Quanto deseja sacar?");
-        if (valor == null) {
-            return;
-        }
-        if (valor > 0 && valor <= conta.getsaldo()) {
-            conta.setsacar(valor);
-            JOptionPane.showMessageDialog(null, "Saque realizado.\nSaldo atual: " + conta.formatarSaldo(),
-                    "Saque", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(null, "Valor inválido ou saldo insuficiente.",
-                    "Saque não realizado", JOptionPane.ERROR_MESSAGE);
-        }
-    }
+        do{
+            PrimeiroMenu();
+            int escolha = scanner.nextInt();
+            scanner.nextLine();
 
-    private static void realizarRecarga(Conta conta) {
-        Double valor = pedirValor("Digite o valor da recarga de celular:");
-        if (valor == null) {
-            return;
-        }
-        if (valor > 0 && valor <= conta.getsaldo()) {
-            conta.setrecarga(valor);
-            JOptionPane.showMessageDialog(null, "Recarga realizada.\nSaldo atual: " + conta.formatarSaldo(),
-                    "Recarga", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(null, "Valor inválido ou saldo insuficiente.",
-                    "Recarga não realizada", JOptionPane.ERROR_MESSAGE);
-        }
-    }
+            limparTela();
 
-    private static void realizarDeposito(Conta conta) {
-        Double valor = pedirValor("Quanto deseja depositar?");
-        if (valor == null) {
-            return;
-        }
-        if (valor > 0) {
-            conta.setdepositar(valor);
-            JOptionPane.showMessageDialog(null, "Depósito realizado.\nSaldo atual: " + conta.formatarSaldo(),
-                    "Depósito", JOptionPane.INFORMATION_MESSAGE);
-        } else {
-            JOptionPane.showMessageDialog(null, "Digite um valor maior que zero.",
-                    "Depósito não realizado", JOptionPane.ERROR_MESSAGE);
-        }
-    }
-
-    public static void main(String[] args) {
-        while (sistemaAtivo) {
-            mostrarMenuPrincipal();
-        }
+            switch (escolha) {
+                case 1:
+                    criarConta();
+                    break;
+                case 2:
+                    EntrarNaConta();
+                    break;
+                case 3:
+                    SistemaAtivo = false;
+                    System.out.println("Saindo...");
+                    break;
+                default:
+                    System.out.println("Digite uma opcao valida.");
+            }
+        }while(SistemaAtivo);
     }
 }
